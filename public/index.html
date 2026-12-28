@@ -101,7 +101,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Backseat Brushes</h1>
+  <h1>Backseat Brush</h1>
 
   <!-- 1. FAST JOIN (<15s) -->
   <div id="screenJoin" class="card">
@@ -109,9 +109,7 @@
     <label for="codeInput">Room code</label>
     <input id="codeInput" type="text" maxlength="4" placeholder="ABCD" autocomplete="off" style="text-transform:uppercase;letter-spacing:4px;font-weight:800;margin-bottom:12px" />
     <label for="nameInput">Your name</label>
-    <input id="nameInput" type="text" maxlength="16" placeholder="Alex" autocomplete="nickname" style="margin-bottom:12px" />
-    <label>Pick your colour</label>
-    <div id="avatarGrid" class="avatars"></div>
+    <input id="nameInput" type="text" maxlength="16" placeholder="Alex" autocomplete="nickname" style="margin-bottom:16px" />
     <button id="joinBtn" class="btn btn-primary" onclick="joinRoom()">Join room</button>
     <div id="joinError" class="feedback" style="color:var(--alarm)"></div>
   </div>
@@ -139,7 +137,7 @@
       </div>
     </div>
     <p style="font-size:13px;color:var(--muted);margin-bottom:8px">Draw with mouse, touch, or drawing tablet — streams live to the main screen!</p>
-    <canvas id="artistCanvas" width="400" height="300" style="display:block;width:100%;height:auto;background:#FFFBF0;border:3px solid var(--ink);border-radius:4px;touch-action:none;cursor:crosshair"></canvas>
+    <canvas id="artistCanvas" width="1024" height="768" style="display:block;width:100%;height:auto;background:#FFFBF0;border:3px solid var(--ink);border-radius:4px;touch-action:none;cursor:crosshair"></canvas>
     <div class="swatch-row" id="artistTools" style="flex-wrap:wrap;gap:6px;margin-top:8px">
       <button class="swatch-btn active" style="background:#101728" aria-label="Ink" onclick="selectArtistTool('draw','#101728',this)"></button>
       <button class="swatch-btn" style="background:#FFFFFF" aria-label="White" onclick="selectArtistTool('draw','#FFFFFF',this)"></button>
@@ -244,7 +242,7 @@
 
 <script>
 const PLAYER_COLORS = ['#D55E00','#0072B2','#009E73','#CC79A7','#E69F00','#56B4E9','#7B4B94','#6D8C00'];
-let ws, selectedAvatar = 0, isReady = false, selectedStars = 3, myRole = 'Helper';
+let ws, selectedAvatar = Math.floor(Math.random() * 8), isReady = false, selectedStars = 3, myRole = 'Helper';
 let sessionToken = localStorage.getItem('bb_session_token') || ('tok_' + Math.random().toString(36).slice(2, 10));
 localStorage.setItem('bb_session_token', sessionToken);
 
@@ -252,25 +250,6 @@ localStorage.setItem('bb_session_token', sessionToken);
 const params = new URLSearchParams(location.search);
 if (params.get('code')) document.getElementById('codeInput').value = params.get('code').toUpperCase();
 if (localStorage.getItem('bb_name')) document.getElementById('nameInput').value = localStorage.getItem('bb_name');
-
-// Build 8 colourblind-safe colour swatch buttons (no misleading "Seat 1/2/3" labels)
-const COLOR_NAMES = ['Vermilion','Ocean','Emerald','Berry','Marigold','Sky','Plum','Olive'];
-const avGrid = document.getElementById('avatarGrid');
-PLAYER_COLORS.forEach((hex, idx) => {
-  const b = document.createElement('button');
-  b.className = 'av-btn' + (idx === 0 ? ' selected' : '');
-  b.style.background = hex;
-  b.style.fontSize = '22px';
-  b.setAttribute('aria-label', COLOR_NAMES[idx] || ('Colour ' + (idx + 1)));
-  b.textContent = idx === 0 ? '✓' : '';
-  b.onclick = () => {
-    selectedAvatar = idx;
-    document.querySelectorAll('.av-btn').forEach(x => { x.classList.remove('selected'); x.textContent = ''; });
-    b.classList.add('selected');
-    b.textContent = '✓';
-  };
-  avGrid.appendChild(b);
-});
 
 // Build 1-5 star buttons
 const starRow = document.getElementById('starRow');
@@ -373,7 +352,7 @@ function connectWs(onOpenAction) {
         easelUndoStack.length=0;
         artistUndoStack.length=0;
         easelCtx.clearRect(0,0,380,220);
-        if (artistCtx) artistCtx.clearRect(0,0,400,300);
+        if (artistCtx && artistCanvas) artistCtx.clearRect(0,0,artistCanvas.width,artistCanvas.height);
         const agf = document.getElementById('artistGuessFeedback');
         if (agf) agf.textContent = '';
         const agi = document.getElementById('artistGuessInput');
@@ -778,12 +757,12 @@ if (artistCanvas) {
     artistDrawing = true; artistCanvas.setPointerCapture(e.pointerId);
     artistLastUv = p;
     const erasing = artistMode === 'erase' || artistColor === '#FFFBF0';
+    const rad = erasing ? 18 : 10;
     artistCtx.globalCompositeOperation = erasing ? 'destination-out' : 'source-over';
     artistCtx.strokeStyle = artistColor;
-    artistCtx.lineWidth = erasing ? 16 : 5;
+    artistCtx.lineWidth = rad * 2;
     artistCtx.beginPath(); artistCtx.moveTo(p.x, p.y); artistCtx.lineTo(p.x + 0.01, p.y); artistCtx.stroke();
     if (ws && ws.readyState === 1) {
-      const rad = erasing ? 18 : 10;
       ws.send(JSON.stringify({ type: 'artist_stroke', text: `${p.u.toFixed(4)},${p.v.toFixed(4)},${p.u.toFixed(4)},${p.v.toFixed(4)},${rad},${artistColor},${erasing?1:0}` }));
     }
   });
