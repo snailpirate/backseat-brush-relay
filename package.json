@@ -1,0 +1,15 @@
+{
+  "name": "backseat-brush-relay",
+  "version": "1.0.0",
+  "description": "Lightweight WebSocket relay & web client host for Backseat Brush (Jackbox-style room-code multiplayer).",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
