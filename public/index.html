@@ -133,6 +133,7 @@
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
       <h2 style="margin:0;font-size:24px">You're the Artist!</h2>
       <div style="display:flex;gap:6px">
+        <button class="chip" style="min-height:34px;padding:4px 12px" onclick="undoRemoteArtistCanvas()">Undo</button>
         <button class="chip" style="min-height:34px;padding:4px 12px" onclick="clearRemoteArtistCanvas()">Clear</button>
         <button id="artistGiveUpBtn" class="chip" style="min-height:34px;padding:4px 12px;background:var(--red);color:var(--paper)" onclick="giveUpRemoteRound()">Give up</button>
       </div>
@@ -369,6 +370,8 @@ function connectWs(onOpenAction) {
       if (turn !== m.turn) {
         turn=m.turn;
         easelDrawing=false;
+        easelUndoStack.length=0;
+        artistUndoStack.length=0;
         easelCtx.clearRect(0,0,380,220);
         if (artistCtx) artistCtx.clearRect(0,0,400,300);
         const agf = document.getElementById('artistGuessFeedback');
@@ -676,9 +679,33 @@ const portraitEditor = (() => {
 
 // ==================== LIVE REMOTE ARTIST CANVAS STREAMING TO HOST PC ====================
 let artistColor = '#101728', artistMode = 'draw', artistDrawing = false, artistLastUv = null;
+const artistUndoStack = [];
 const artistCanvas = document.getElementById('artistCanvas');
 const artistCtx = artistCanvas ? artistCanvas.getContext('2d') : null;
 if (artistCtx) { artistCtx.lineCap = 'round'; artistCtx.lineJoin = 'round'; }
+
+function pushArtistUndo() {
+  if (!artistCtx || !artistCanvas) return;
+  artistUndoStack.push(artistCtx.getImageData(0, 0, artistCanvas.width, artistCanvas.height));
+  if (artistUndoStack.length > 20) artistUndoStack.shift();
+}
+function undoRemoteArtistCanvas() {
+  if (!artistCtx || artistUndoStack.length === 0) return;
+  artistDrawing = false;
+  artistLastUv = null;
+  const prev = artistUndoStack.pop();
+  artistCtx.putImageData(prev, 0, 0);
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'artist_undo' }));
+}
+document.addEventListener('keydown', (e) => {
+  const screen = document.getElementById('screenArtist');
+  if (!screen || screen.classList.contains('hidden')) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+    e.preventDefault();
+    undoRemoteArtistCanvas();
+  }
+});
 
 function selectArtistTool(mode, col, btn) {
   artistMode = mode;
@@ -687,6 +714,7 @@ function selectArtistTool(mode, col, btn) {
   if (btn) btn.classList.add('active');
 }
 function clearRemoteArtistCanvas() {
+  pushArtistUndo();
   if (artistCtx) artistCtx.clearRect(0, 0, artistCanvas.width, artistCanvas.height);
   if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'artist_clear' }));
 }
@@ -739,12 +767,14 @@ function floodFillArtist(sx, sy, fillHex) {
 if (artistCanvas) {
   artistCanvas.addEventListener('pointerdown', (e) => {
     const p = getArtistPt(e);
+    pushArtistUndo();
     if (artistMode === 'fill') {
       const col = artistColor === '#FFFBF0' ? '#101728' : artistColor;
       floodFillArtist(p.x, p.y, col);
       if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'artist_fill', text: `${p.u.toFixed(4)},${p.v.toFixed(4)},${col}` }));
       return;
     }
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'artist_stroke_start' }));
     artistDrawing = true; artistCanvas.setPointerCapture(e.pointerId);
     artistLastUv = p;
     const erasing = artistMode === 'erase' || artistColor === '#FFFBF0';
