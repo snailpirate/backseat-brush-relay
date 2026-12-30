@@ -577,8 +577,7 @@ const portraitEditor = (() => {
 
   function clearBg(){
     ctx.globalCompositeOperation='source-over';
-    ctx.fillStyle='#fff2d7';
-    ctx.fillRect(0,0,S,S);
+    ctx.clearRect(0,0,S,S);
   }
   clearBg();
   ctx.lineCap='round'; ctx.lineJoin='round';
@@ -609,15 +608,18 @@ const portraitEditor = (() => {
   function floodFillPortrait(sx, sy, hex) {
     sx=Math.max(0,Math.min(S-1,Math.floor(sx))); sy=Math.max(0,Math.min(S-1,Math.floor(sy)));
     const img=ctx.getImageData(0,0,S,S), d=img.data;
-    const i0=(sy*S+sx)*4, tr=d[i0], tg=d[i0+1], tb=d[i0+2];
+    const i0=(sy*S+sx)*4, tr=d[i0], tg=d[i0+1], tb=d[i0+2], ta=d[i0+3];
     const [fr,fg,fb]=hexToRgb(hex);
-    if(Math.abs(tr-fr)<10 && Math.abs(tg-fg)<10 && Math.abs(tb-fb)<10) return;
+    if(ta>200 && Math.abs(tr-fr)<10 && Math.abs(tg-fg)<10 && Math.abs(tb-fb)<10) return;
     const vis=new Uint8Array(S*S), stack=[sx,sy];
     while(stack.length){
       const y=stack.pop(), x=stack.pop(), p=y*S+x;
       if(vis[p]) continue;
       const i=p*4;
-      if(Math.abs(d[i]-tr)>42 || Math.abs(d[i+1]-tg)>42 || Math.abs(d[i+2]-tb)>42) continue;
+      const ok = ta < 80
+        ? d[i+3] < 120
+        : (d[i+3] >= 80 && Math.abs(d[i]-tr)<=42 && Math.abs(d[i+1]-tg)<=42 && Math.abs(d[i+2]-tb)<=42);
+      if(!ok) continue;
       vis[p]=1; d[i]=fr; d[i+1]=fg; d[i+2]=fb; d[i+3]=255;
       if(x>0) stack.push(x-1,y);
       if(x<S-1) stack.push(x+1,y);
@@ -632,6 +634,7 @@ const portraitEditor = (() => {
     if(e.pointerId!==active)return;
     const r=canvas.getBoundingClientRect();
     const x=(e.clientX-r.left)*S/r.width, y=(e.clientY-r.top)*S/r.height;
+    ctx.globalCompositeOperation = pen ? 'source-over' : 'destination-out';
     ctx.strokeStyle=colors[pen];
     ctx.lineWidth=pen?8:22;
     ctx.beginPath();
