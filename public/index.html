@@ -141,50 +141,60 @@
     <button id="readyBtn" class="btn btn-mint" onclick="toggleReady()">I'm Ready</button>
   </div>
 
-  <!-- 3. LIVE REMOTE ARTIST STUDIO (Draws straight onto Host PC screen — NEVER sees secret character!) -->
+  <!-- 3. LIVE REMOTE ARTIST STUDIO (Full PC-parity tools + 100% pixel-exact sync to Host PC!) -->
   <div id="screenArtist" class="card hidden" style="transform:none;margin-top:0;padding:16px">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
-      <h2 style="margin:0;font-size:24px">You're the Artist!</h2>
-      <div style="display:flex;gap:6px">
-        <button class="chip" style="min-height:34px;padding:4px 12px" onclick="undoRemoteArtistCanvas()">Undo</button>
-        <button class="chip" style="min-height:34px;padding:4px 12px" onclick="clearRemoteArtistCanvas()">Clear</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:10px">
+        <h2 style="margin:0;font-size:24px">You're the Artist!</h2>
+        <span id="artistTimer" style="font-family:'Lilita One',cursive,sans-serif;font-size:22px;padding:2px 10px;border-radius:6px;border:2.5px solid var(--ink);background:#FFF8E6;color:var(--ink)">--:--</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="chip" style="min-height:34px;padding:4px 10px" onclick="undoRemoteArtistCanvas()">Undo</button>
+        <button class="chip" style="min-height:34px;padding:4px 10px" onclick="redoRemoteArtistCanvas()">Redo</button>
+        <button class="chip" style="min-height:34px;padding:4px 10px" onclick="clearRemoteArtistCanvas()">Clear</button>
         <button id="artistGiveUpBtn" class="chip" style="min-height:34px;padding:4px 12px;background:var(--red);color:var(--paper)" onclick="giveUpRemoteRound()">Give up</button>
       </div>
     </div>
-    <p style="font-size:13px;color:var(--muted);margin-bottom:8px">Draw with mouse, touch, or drawing tablet — streams live to the main screen!</p>
     <canvas id="artistCanvas" width="1024" height="768" style="display:block;width:100%;height:auto;background:#FFFBF0;border:3px solid var(--ink);border-radius:4px;touch-action:none;cursor:crosshair"></canvas>
+    <!-- Primary Tools & Shapes (1:1 parity with Host PC) -->
+    <div id="artistModeBar" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px">
+      <button class="chip artist-tool-btn active" data-tool="draw" style="min-height:34px;padding:4px 10px;background:var(--ink);color:var(--paper)" onclick="setArtistMode('draw',this)">Brush</button>
+      <button class="chip artist-tool-btn" data-tool="erase" style="min-height:34px;padding:4px 10px" onclick="setArtistMode('erase',this)">Eraser</button>
+      <button class="chip artist-tool-btn" data-tool="fill" style="min-height:34px;padding:4px 10px" onclick="setArtistMode('fill',this)">Fill</button>
+      <button class="chip artist-tool-btn" data-tool="eyedrop" style="min-height:34px;padding:4px 10px" onclick="setArtistMode('eyedrop',this)">Pick</button>
+      <button class="chip artist-tool-btn" data-tool="line" style="min-height:34px;padding:4px 10px" onclick="setArtistMode('line',this)">Line</button>
+      <button class="chip artist-tool-btn" data-tool="circle" style="min-height:34px;padding:4px 10px" onclick="setArtistMode('circle',this)">Oval</button>
+      <button class="chip artist-tool-btn" data-tool="rect" style="min-height:34px;padding:4px 10px" onclick="setArtistMode('rect',this)">Box</button>
+    </div>
+    <!-- Full 16 StudioPalette colors + Custom color -->
     <div class="swatch-row" id="artistTools" style="flex-wrap:wrap;gap:6px;margin-top:8px">
-      <button class="swatch-btn active" style="background:#1E1A2B" title="Ink Black" aria-label="Ink Black" onclick="selectArtistTool('draw','#1E1A2B',this)"></button>
-      <button class="swatch-btn" style="background:#FFF8E9" title="Paper White" aria-label="Paper White" onclick="selectArtistTool('draw','#FFF8E9',this)"></button>
-      <button class="swatch-btn" style="background:#8A8E9E" title="Slate Gray" aria-label="Slate Gray" onclick="selectArtistTool('draw','#8A8E9E',this)"></button>
-      <button class="swatch-btn" style="background:#7A4A2E" title="Chestnut Brown" aria-label="Chestnut Brown" onclick="selectArtistTool('draw','#7A4A2E',this)"></button>
-      <button class="swatch-btn" style="background:#F8CAA8" title="Warm Peach" aria-label="Warm Peach" onclick="selectArtistTool('draw','#F8CAA8',this)"></button>
-      <button class="swatch-btn" style="background:#CC905E" title="Golden Tan" aria-label="Golden Tan" onclick="selectArtistTool('draw','#CC905E',this)"></button>
-      <button class="swatch-btn" style="background:#E8424A" title="Sunset Red" aria-label="Sunset Red" onclick="selectArtistTool('draw','#E8424A',this)"></button>
-      <button class="swatch-btn" style="background:#FF8A2A" title="Tangerine" aria-label="Tangerine" onclick="selectArtistTool('draw','#FF8A2A',this)"></button>
-      <button class="swatch-btn" style="background:#FFCC38" title="Headlight Gold" aria-label="Headlight Gold" onclick="selectArtistTool('draw','#FFCC38',this)"></button>
-      <button class="swatch-btn" style="background:#92D63A" title="Lime Zest" aria-label="Lime Zest" onclick="selectArtistTool('draw','#92D63A',this)"></button>
-      <button class="swatch-btn" style="background:#2FBF9B" title="Forest Mint" aria-label="Forest Mint" onclick="selectArtistTool('draw','#2FBF9B',this)"></button>
-      <button class="swatch-btn" style="background:#40BEEE" title="Sky Cyan" aria-label="Sky Cyan" onclick="selectArtistTool('draw','#40BEEE',this)"></button>
-      <button class="swatch-btn" style="background:#2E72D2" title="Cobalt Blue" aria-label="Cobalt Blue" onclick="selectArtistTool('draw','#2E72D2',this)"></button>
-      <button class="swatch-btn" style="background:#2B3A67" title="Dusk Navy" aria-label="Dusk Navy" onclick="selectArtistTool('draw','#2B3A67',this)"></button>
-      <button class="swatch-btn" style="background:#8A56DA" title="Grape Violet" aria-label="Grape Violet" onclick="selectArtistTool('draw','#8A56DA',this)"></button>
-      <button class="swatch-btn" style="background:#EC6CA8" title="Berry Pink" aria-label="Berry Pink" onclick="selectArtistTool('draw','#EC6CA8',this)"></button>
+      <button class="swatch-btn active" style="background:#1E1A2B" title="Ink Black" aria-label="Ink Black" onclick="selectArtistColor('#1E1A2B',this)"></button>
+      <button class="swatch-btn" style="background:#FFF8E9" title="Paper White" aria-label="Paper White" onclick="selectArtistColor('#FFF8E9',this)"></button>
+      <button class="swatch-btn" style="background:#8A8E9E" title="Slate Gray" aria-label="Slate Gray" onclick="selectArtistColor('#8A8E9E',this)"></button>
+      <button class="swatch-btn" style="background:#7A4A2E" title="Chestnut Brown" aria-label="Chestnut Brown" onclick="selectArtistColor('#7A4A2E',this)"></button>
+      <button class="swatch-btn" style="background:#F8CAA8" title="Warm Peach" aria-label="Warm Peach" onclick="selectArtistColor('#F8CAA8',this)"></button>
+      <button class="swatch-btn" style="background:#CC905E" title="Golden Tan" aria-label="Golden Tan" onclick="selectArtistColor('#CC905E',this)"></button>
+      <button class="swatch-btn" style="background:#E8424A" title="Sunset Red" aria-label="Sunset Red" onclick="selectArtistColor('#E8424A',this)"></button>
+      <button class="swatch-btn" style="background:#FF8A2A" title="Tangerine" aria-label="Tangerine" onclick="selectArtistColor('#FF8A2A',this)"></button>
+      <button class="swatch-btn" style="background:#FFCC38" title="Headlight Gold" aria-label="Headlight Gold" onclick="selectArtistColor('#FFCC38',this)"></button>
+      <button class="swatch-btn" style="background:#92D63A" title="Lime Zest" aria-label="Lime Zest" onclick="selectArtistColor('#92D63A',this)"></button>
+      <button class="swatch-btn" style="background:#2FBF9B" title="Forest Mint" aria-label="Forest Mint" onclick="selectArtistColor('#2FBF9B',this)"></button>
+      <button class="swatch-btn" style="background:#40BEEE" title="Sky Cyan" aria-label="Sky Cyan" onclick="selectArtistColor('#40BEEE',this)"></button>
+      <button class="swatch-btn" style="background:#2E72D2" title="Cobalt Blue" aria-label="Cobalt Blue" onclick="selectArtistColor('#2E72D2',this)"></button>
+      <button class="swatch-btn" style="background:#2B3A67" title="Dusk Navy" aria-label="Dusk Navy" onclick="selectArtistColor('#2B3A67',this)"></button>
+      <button class="swatch-btn" style="background:#8A56DA" title="Grape Violet" aria-label="Grape Violet" onclick="selectArtistColor('#8A56DA',this)"></button>
+      <button class="swatch-btn" style="background:#EC6CA8" title="Berry Pink" aria-label="Berry Pink" onclick="selectArtistColor('#EC6CA8',this)"></button>
       <label class="swatch-btn tool-icon" id="artistCustomWrap" title="Custom color" aria-label="Custom color" style="background:conic-gradient(#E8424A,#FFCC38,#2FBF9B,#2E72D2,#8A56DA,#E8424A);position:relative;overflow:hidden;cursor:pointer;display:inline-flex;align-items:center;justify-content:center">
         <input id="artistCustomColor" type="color" value="#E8424A" style="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer" oninput="pickArtistCustomColor(this.value)" onchange="pickArtistCustomColor(this.value)" />
       </label>
-      <button class="swatch-btn tool-icon" title="Fill bucket" aria-label="Fill bucket" onclick="selectArtistTool('fill',null,this)">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#101728" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
-      </button>
-      <button class="swatch-btn tool-icon" title="Eraser" aria-label="Eraser" onclick="selectArtistTool('erase',null,this)">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#101728" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
-      </button>
     </div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:6px">
-      <span style="font-size:12px;font-weight:800;color:var(--muted)">Brush:</span>
-      <button class="chip artist-sz" data-rad="5" style="min-height:28px;padding:2px 10px;font-size:12px" onclick="setArtistSize(5,this)">S</button>
-      <button class="chip artist-sz active" data-rad="10" style="min-height:28px;padding:2px 10px;font-size:12px;background:var(--ink);color:var(--paper)" onclick="setArtistSize(10,this)">M</button>
-      <button class="chip artist-sz" data-rad="18" style="min-height:28px;padding:2px 10px;font-size:12px" onclick="setArtistSize(18,this)">L</button>
+    <!-- Brush Size Presets + Continuous Slider (2-36px, exact match to Host PC!) -->
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap">
+      <span style="font-size:12px;font-weight:800;color:var(--muted)">Size:</span>
+      <button class="chip artist-sz" data-rad="4" style="min-height:28px;padding:2px 9px;font-size:12px" onclick="setArtistSize(4,this)">S</button>
+      <button class="chip artist-sz active" data-rad="10" style="min-height:28px;padding:2px 9px;font-size:12px;background:var(--ink);color:var(--paper)" onclick="setArtistSize(10,this)">M</button>
+      <button class="chip artist-sz" data-rad="22" style="min-height:28px;padding:2px 9px;font-size:12px" onclick="setArtistSize(22,this)">L</button>
+      <input id="artistSizeSlider" type="range" min="2" max="36" value="10" style="width:120px;accent-color:var(--red)" oninput="setArtistSize(parseInt(this.value,10),null)" />
     </div>
     <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
       <input id="artistGuessInput" type="text" maxlength="48" placeholder="Who are you drawing?" style="flex:1" onkeydown="if(event.key==='Enter')sendRemoteArtistGuess()" />
@@ -196,7 +206,10 @@
   <!-- 4. BACKSEATER VIEW -->
   <div id="screenBackseat" class="hidden" style="display:flex;flex-direction:column;gap:12px">
     <div class="target-box">
-      <div id="secretName" style="font-size:20px;font-weight:800;margin-bottom:6px">Secret Character</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+        <div id="secretName" style="font-size:20px;font-weight:800">Secret Character</div>
+        <span id="backseatTimer" style="font-family:'Lilita One',cursive,sans-serif;font-size:20px;padding:2px 10px;border-radius:6px;border:2.5px solid var(--ink);background:#FFF8E6;color:var(--ink)">--:--</span>
+      </div>
       <img id="targetImg" alt="Character to describe" />
       <div style="font-size:14px;color:var(--muted);margin-top:6px">Describe shapes & details — never say the name!</div>
     </div>
@@ -227,16 +240,21 @@
         <div class="easel-legs"><div class="easel-leg left"></div><div class="easel-leg mid"></div><div class="easel-leg right"></div></div>
       </div>
       <div class="swatch-row" id="easelTools" style="flex-wrap:wrap;gap:6px">
-        <button class="swatch-btn active" data-col="#101728" style="background:#101728" aria-label="Ink" onclick="selectEaselTool('draw','#101728',this)"></button>
+        <button class="swatch-btn active" data-col="#1E1A2B" style="background:#1E1A2B" aria-label="Ink" onclick="selectEaselTool('draw','#1E1A2B',this)"></button>
         <button class="swatch-btn" data-col="#FFFFFF" style="background:#FFFFFF" aria-label="White" onclick="selectEaselTool('draw','#FFFFFF',this)"></button>
-        <button class="swatch-btn" data-col="#D23014" style="background:#D23014" aria-label="Red" onclick="selectEaselTool('draw','#D23014',this)"></button>
-        <button class="swatch-btn" data-col="#FF8C2B" style="background:#FF8C2B" aria-label="Orange" onclick="selectEaselTool('draw','#FF8C2B',this)"></button>
-        <button class="swatch-btn" data-col="#FFB620" style="background:#FFB620" aria-label="Gold" onclick="selectEaselTool('draw','#FFB620',this)"></button>
-        <button class="swatch-btn" data-col="#148B70" style="background:#148B70" aria-label="Green" onclick="selectEaselTool('draw','#148B70',this)"></button>
-        <button class="swatch-btn" data-col="#29B6F6" style="background:#29B6F6" aria-label="Blue" onclick="selectEaselTool('draw','#29B6F6',this)"></button>
-        <button class="swatch-btn" data-col="#8E44AD" style="background:#8E44AD" aria-label="Purple" onclick="selectEaselTool('draw','#8E44AD',this)"></button>
-        <button class="swatch-btn" data-col="#FF7AA2" style="background:#FF7AA2" aria-label="Pink" onclick="selectEaselTool('draw','#FF7AA2',this)"></button>
-        <button class="swatch-btn" data-col="#8D5524" style="background:#8D5524" aria-label="Brown" onclick="selectEaselTool('draw','#8D5524',this)"></button>
+        <button class="swatch-btn" data-col="#8A8E9E" style="background:#8A8E9E" aria-label="Gray" onclick="selectEaselTool('draw','#8A8E9E',this)"></button>
+        <button class="swatch-btn" data-col="#7A4A2E" style="background:#7A4A2E" aria-label="Brown" onclick="selectEaselTool('draw','#7A4A2E',this)"></button>
+        <button class="swatch-btn" data-col="#F8CAA8" style="background:#F8CAA8" aria-label="Peach" onclick="selectEaselTool('draw','#F8CAA8',this)"></button>
+        <button class="swatch-btn" data-col="#E8424A" style="background:#E8424A" aria-label="Red" onclick="selectEaselTool('draw','#E8424A',this)"></button>
+        <button class="swatch-btn" data-col="#FF8A2A" style="background:#FF8A2A" aria-label="Orange" onclick="selectEaselTool('draw','#FF8A2A',this)"></button>
+        <button class="swatch-btn" data-col="#FFCC38" style="background:#FFCC38" aria-label="Gold" onclick="selectEaselTool('draw','#FFCC38',this)"></button>
+        <button class="swatch-btn" data-col="#92D63A" style="background:#92D63A" aria-label="Lime" onclick="selectEaselTool('draw','#92D63A',this)"></button>
+        <button class="swatch-btn" data-col="#2FBF9B" style="background:#2FBF9B" aria-label="Green" onclick="selectEaselTool('draw','#2FBF9B',this)"></button>
+        <button class="swatch-btn" data-col="#40BEEE" style="background:#40BEEE" aria-label="Cyan" onclick="selectEaselTool('draw','#40BEEE',this)"></button>
+        <button class="swatch-btn" data-col="#2E72D2" style="background:#2E72D2" aria-label="Blue" onclick="selectEaselTool('draw','#2E72D2',this)"></button>
+        <button class="swatch-btn" data-col="#2B3A67" style="background:#2B3A67" aria-label="Navy" onclick="selectEaselTool('draw','#2B3A67',this)"></button>
+        <button class="swatch-btn" data-col="#8A56DA" style="background:#8A56DA" aria-label="Purple" onclick="selectEaselTool('draw','#8A56DA',this)"></button>
+        <button class="swatch-btn" data-col="#EC6CA8" style="background:#EC6CA8" aria-label="Pink" onclick="selectEaselTool('draw','#EC6CA8',this)"></button>
         <button class="swatch-btn tool-icon" id="easelFillBtn" title="Fill bucket" aria-label="Fill bucket" onclick="selectEaselTool('fill',null,this)">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#101728" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>
         </button>
@@ -249,6 +267,9 @@
 
   <!-- 5. 1-5 STAR LIKENESS VOTING (Backseaters only — Artists cannot rate their own drawing!) -->
   <div id="screenVote" class="card hidden">
+    <div id="upNextVoteBanner" class="hidden" style="background:#FFCC38;color:var(--ink);border:3px solid var(--ink);border-radius:6px;padding:10px 12px;margin-bottom:12px;box-shadow:3px 3px 0 var(--ink);font-weight:800;font-size:15px">
+      HEADS UP — YOU'RE DRAWING NEXT! Get ready!
+    </div>
     <h2>Rate the likeness (1–5 stars)</h2>
     <p style="color:var(--muted);font-size:16px">How close did the drawing get?</p>
     <div id="starRow" class="stars"></div>
@@ -382,6 +403,8 @@ function connectWs(onOpenAction) {
         easelDrawing=false;
         easelUndoStack.length=0;
         artistUndoStack.length=0;
+        artistRedoStack.length=0;
+        updateRemoteSkipBtn(false);
         easelCtx.clearRect(0,0,380,220);
         if (artistCtx && artistCanvas) artistCtx.clearRect(0,0,artistCanvas.width,artistCanvas.height);
         const agf = document.getElementById('artistGuessFeedback');
@@ -394,6 +417,10 @@ function connectWs(onOpenAction) {
         document.getElementById('voteFeedback').textContent='';
       }
       myRole = m.role || 'Helper';
+      updateWebTimers(m.timeLeft);
+      updateRemoteSkipBtn(!!m.artistGuessed);
+      const upNextEl = document.getElementById('upNextVoteBanner');
+      if (upNextEl) upNextEl.classList.toggle('hidden', !m.isUpNext);
       const easelCard = document.getElementById('miniEaselCard');
       if (easelCard) easelCard.classList.toggle('hidden', !!m.streamerMode || myRole === 'Audience');
       if (m.phase === 'Scrapbook') showOnly('screenScrapbook');
@@ -408,6 +435,7 @@ function connectWs(onOpenAction) {
       if (fb) { fb.textContent = m.message || ''; fb.style.color = m.accepted ? 'var(--green)' : 'var(--red)'; }
       if (m.accepted) {
         document.getElementById('artistGuessInput').value = '';
+        updateRemoteSkipBtn(true);
         showBirdCoach('guessed');
       }
     }
@@ -532,8 +560,8 @@ function clearMiniEasel() {
   dirty=true;
   shareEasel();
 }
-// Two palette indices per byte (10 colours), matching GameManager.Inks!
-const easelPalette=[[16,23,40],[255,255,255],[210,48,20],[255,140,43],[255,182,32],[20,139,112],[41,182,246],[142,68,173],[255,122,162],[141,85,36]];
+// Two palette indices per byte (15 colours), matching GameManager.Inks!
+const easelPalette=[[30,26,43],[255,255,255],[138,142,158],[122,74,46],[248,202,168],[232,66,74],[255,138,42],[255,204,56],[146,214,58],[47,191,155],[64,190,238],[46,114,210],[43,58,103],[138,86,218],[236,108,168]];
 function shareEasel() {
   if(!dirty || !turn || !ws || ws.readyState!==1 || ws.bufferedAmount>60000 || myRole==='Artist')return;
   const data=easelCtx.getImageData(0,0,380,220).data;
@@ -696,64 +724,117 @@ const portraitEditor = (() => {
     restore(){if(submitted)submit(submitted);}};
 })();
 
-// ==================== LIVE REMOTE ARTIST CANVAS STREAMING TO HOST PC ====================
+// ==================== LIVE REMOTE ARTIST STUDIO (100% PC PARITY + PIXEL-EXACT SYNC) ====================
 let artistColor = '#1E1A2B', artistMode = 'draw', artistBrushRad = 10, artistDrawing = false, artistLastUv = null;
+let artistShapeStart = null, artistShapeSnap = null, artistGuessedState = false;
 const artistUndoStack = [];
+const artistRedoStack = [];
 const artistCanvas = document.getElementById('artistCanvas');
 const artistCtx = artistCanvas ? artistCanvas.getContext('2d') : null;
 if (artistCtx) { artistCtx.lineCap = 'round'; artistCtx.lineJoin = 'round'; }
 
+function updateWebTimers(secFloat) {
+  if (typeof secFloat !== 'number' || isNaN(secFloat)) return;
+  const s = Math.max(0, Math.ceil(secFloat));
+  const txt = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  ['artistTimer', 'backseatTimer'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = txt;
+    el.style.background = s <= 10 ? 'var(--red)' : (s <= 60 ? '#FFCC38' : '#FFF8E6');
+    el.style.color = s <= 10 ? '#FFF2D7' : 'var(--ink)';
+  });
+}
+function updateRemoteSkipBtn(guessed) {
+  artistGuessedState = !!guessed;
+  const btn = document.getElementById('artistGiveUpBtn');
+  if (!btn) return;
+  if (artistGuessedState) {
+    btn.dataset.armed = '';
+    btn.textContent = 'Skip →';
+    btn.style.background = '#148B70';
+    btn.style.color = '#FFF2D7';
+  } else if (btn.dataset.armed !== '1') {
+    btn.textContent = 'Give up';
+    btn.style.background = 'var(--red)';
+    btn.style.color = 'var(--paper)';
+  }
+}
+function sendArtistSnapshot() {
+  if (!artistCanvas || !ws || ws.readyState !== 1) return;
+  try {
+    const b64 = artistCanvas.toDataURL('image/png').split(',')[1];
+    ws.send(JSON.stringify({ type: 'artist_snapshot', imageBase64: b64 }));
+  } catch (_) {}
+}
+function setArtistMode(mode, btn) {
+  artistMode = mode;
+  document.querySelectorAll('.artist-tool-btn').forEach(b => {
+    const isMe = btn ? (b === btn) : (b.dataset.tool === mode);
+    b.classList.toggle('active', isMe);
+    b.style.background = isMe ? 'var(--ink)' : '';
+    b.style.color = isMe ? 'var(--paper)' : '';
+  });
+}
+function selectArtistColor(col, btn) {
+  artistColor = col;
+  if (artistMode === 'erase' || artistMode === 'eyedrop') setArtistMode('draw', null);
+  document.querySelectorAll('#artistTools .swatch-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+}
 function pickArtistCustomColor(hex) {
   artistColor = hex;
-  if (artistMode === 'erase') artistMode = 'draw';
+  if (artistMode === 'erase' || artistMode === 'eyedrop') setArtistMode('draw', null);
   const wrap = document.getElementById('artistCustomWrap');
   if (wrap) wrap.style.background = hex;
   document.querySelectorAll('#artistTools .swatch-btn').forEach(b => b.classList.remove('active'));
   if (wrap) wrap.classList.add('active');
 }
 function setArtistSize(rad, btn) {
-  artistBrushRad = rad;
+  artistBrushRad = Math.max(2, Math.min(36, rad || 10));
+  const sl = document.getElementById('artistSizeSlider');
+  if (sl) sl.value = artistBrushRad;
   document.querySelectorAll('.artist-sz').forEach(b => {
-    b.classList.remove('active');
-    b.style.background = '';
-    b.style.color = '';
+    const match = btn ? (b === btn) : (parseInt(b.dataset.rad, 10) === artistBrushRad);
+    b.classList.toggle('active', match);
+    b.style.background = match ? 'var(--ink)' : '';
+    b.style.color = match ? 'var(--paper)' : '';
   });
-  if (btn) {
-    btn.classList.add('active');
-    btn.style.background = 'var(--ink)';
-    btn.style.color = 'var(--paper)';
-  }
 }
-
 function pushArtistUndo() {
   if (!artistCtx || !artistCanvas) return;
   artistUndoStack.push(artistCtx.getImageData(0, 0, artistCanvas.width, artistCanvas.height));
   if (artistUndoStack.length > 20) artistUndoStack.shift();
+  artistRedoStack.length = 0;
 }
 function undoRemoteArtistCanvas() {
   if (!artistCtx || artistUndoStack.length === 0) return;
-  artistDrawing = false;
-  artistLastUv = null;
+  artistDrawing = false; artistLastUv = null; artistShapeSnap = null;
+  artistRedoStack.push(artistCtx.getImageData(0, 0, artistCanvas.width, artistCanvas.height));
   const prev = artistUndoStack.pop();
   artistCtx.putImageData(prev, 0, 0);
-  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'artist_undo' }));
+  sendArtistSnapshot();
+}
+function redoRemoteArtistCanvas() {
+  if (!artistCtx || artistRedoStack.length === 0) return;
+  artistDrawing = false; artistLastUv = null; artistShapeSnap = null;
+  artistUndoStack.push(artistCtx.getImageData(0, 0, artistCanvas.width, artistCanvas.height));
+  const next = artistRedoStack.pop();
+  artistCtx.putImageData(next, 0, 0);
+  sendArtistSnapshot();
 }
 document.addEventListener('keydown', (e) => {
   const screen = document.getElementById('screenArtist');
   if (!screen || screen.classList.contains('hidden')) return;
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
-    if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-    e.preventDefault();
-    undoRemoteArtistCanvas();
-  }
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z' && !e.shiftKey) { e.preventDefault(); undoRemoteArtistCanvas(); }
+  else if ((e.ctrlKey || e.metaKey) && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redoRemoteArtistCanvas(); }
+  else if (k === 'b') setArtistMode('draw', null);
+  else if (k === 'e') setArtistMode('erase', null);
+  else if (k === 'g') setArtistMode('fill', null);
+  else if (k === 'i') setArtistMode('eyedrop', null);
 });
-
-function selectArtistTool(mode, col, btn) {
-  artistMode = mode;
-  if (col) artistColor = col;
-  document.querySelectorAll('#artistTools .swatch-btn').forEach(b => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-}
 function clearRemoteArtistCanvas() {
   pushArtistUndo();
   if (artistCtx) artistCtx.clearRect(0, 0, artistCanvas.width, artistCanvas.height);
@@ -762,10 +843,14 @@ function clearRemoteArtistCanvas() {
 function giveUpRemoteRound() {
   const btn = document.getElementById('artistGiveUpBtn');
   if (!btn) return;
+  if (artistGuessedState) {
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'artist_giveup' }));
+    return;
+  }
   if (btn.dataset.armed !== '1') {
     btn.dataset.armed = '1';
     btn.textContent = 'Tap again to reveal';
-    setTimeout(() => { if (btn.dataset.armed === '1') { btn.dataset.armed = ''; btn.textContent = 'Give up'; } }, 3500);
+    setTimeout(() => { if (btn.dataset.armed === '1' && !artistGuessedState) { btn.dataset.armed = ''; btn.textContent = 'Give up'; } }, 3500);
     return;
   }
   btn.dataset.armed = '';
@@ -783,6 +868,27 @@ function getArtistPt(e) {
   const x = (e.clientX - r.left) * (artistCanvas.width / r.width);
   const y = (e.clientY - r.top) * (artistCanvas.height / r.height);
   return { x, y, u: Math.max(0, Math.min(1, x / artistCanvas.width)), v: Math.max(0, Math.min(1, y / artistCanvas.height)) };
+}
+function rgbToHex(r, g, b) {
+  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function drawArtistShape(mode, a, b) {
+  artistCtx.globalCompositeOperation = 'source-over';
+  artistCtx.strokeStyle = artistColor;
+  artistCtx.lineWidth = artistBrushRad * 2;
+  artistCtx.beginPath();
+  if (mode === 'line') {
+    artistCtx.moveTo(a.x, a.y);
+    artistCtx.lineTo(b.x, b.y);
+  } else if (mode === 'rect') {
+    artistCtx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+    return;
+  } else if (mode === 'circle') {
+    const cx = (a.x + b.x) * 0.5, cy = (a.y + b.y) * 0.5;
+    const rx = Math.max(1, Math.abs(b.x - a.x) * 0.5), ry = Math.max(1, Math.abs(b.y - a.y) * 0.5);
+    artistCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+  }
+  artistCtx.stroke();
 }
 function floodFillArtist(sx, sy, fillHex) {
   const w = artistCanvas.width, h = artistCanvas.height;
@@ -808,11 +914,24 @@ function floodFillArtist(sx, sy, fillHex) {
 if (artistCanvas) {
   artistCanvas.addEventListener('pointerdown', (e) => {
     const p = getArtistPt(e);
+    if (artistMode === 'eyedrop') {
+      const px = artistCtx.getImageData(Math.max(0, Math.min(artistCanvas.width-1, Math.floor(p.x))), Math.max(0, Math.min(artistCanvas.height-1, Math.floor(p.y))), 1, 1).data;
+      const picked = px[3] < 40 ? '#FFF8E9' : rgbToHex(px[0], px[1], px[2]);
+      pickArtistCustomColor(picked);
+      setArtistMode('draw', null);
+      return;
+    }
     pushArtistUndo();
     if (artistMode === 'fill') {
-      const col = artistColor;
-      floodFillArtist(p.x, p.y, col);
-      if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'artist_fill', text: `${p.u.toFixed(4)},${p.v.toFixed(4)},${col}` }));
+      floodFillArtist(p.x, p.y, artistColor);
+      sendArtistSnapshot();
+      return;
+    }
+    if (artistMode === 'line' || artistMode === 'circle' || artistMode === 'rect') {
+      artistDrawing = true; artistCanvas.setPointerCapture(e.pointerId);
+      artistShapeStart = p;
+      artistShapeSnap = artistCtx.getImageData(0, 0, artistCanvas.width, artistCanvas.height);
+      drawArtistShape(artistMode, artistShapeStart, p);
       return;
     }
     if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: 'artist_stroke_start' }));
@@ -831,6 +950,11 @@ if (artistCanvas) {
   artistCanvas.addEventListener('pointermove', (e) => {
     if (!artistDrawing || !artistCanvas.hasPointerCapture(e.pointerId)) return;
     const p = getArtistPt(e);
+    if (artistShapeSnap && (artistMode === 'line' || artistMode === 'circle' || artistMode === 'rect')) {
+      artistCtx.putImageData(artistShapeSnap, 0, 0);
+      drawArtistShape(artistMode, artistShapeStart, p);
+      return;
+    }
     const erasing = artistMode === 'erase';
     const rad = erasing ? Math.max(16, artistBrushRad * 2) : artistBrushRad;
     artistCtx.lineTo(p.x, p.y); artistCtx.stroke();
@@ -840,8 +964,12 @@ if (artistCanvas) {
     }
     artistLastUv = p;
   });
-  artistCanvas.addEventListener('pointerup', () => { artistDrawing = false; artistLastUv = null; });
-  artistCanvas.addEventListener('pointercancel', () => { artistDrawing = false; artistLastUv = null; });
+  artistCanvas.addEventListener('pointerup', () => {
+    if (!artistDrawing) return;
+    artistDrawing = false; artistLastUv = null; artistShapeSnap = null; artistShapeStart = null;
+    sendArtistSnapshot();
+  });
+  artistCanvas.addEventListener('pointercancel', () => { artistDrawing = false; artistLastUv = null; artistShapeSnap = null; artistShapeStart = null; });
 }
 
 // ==================== ANIMATED BIRD COACH (ONCE PER ROLE) ====================
